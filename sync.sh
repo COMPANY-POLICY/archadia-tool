@@ -1,0 +1,16 @@
+#!/bin/sh
+# Copy the latest tool from the Leroy repo and add the embed layout on top.
+# Run from this folder; LEROY can point somewhere else if the clone moves.
+set -e
+LEROY="${LEROY:-$HOME/Documents/GitHub/copo-leroy-internal}"
+cd "$(dirname "$0")"
+
+cp "$LEROY/lace.js" "$LEROY/logo.js" "$LEROY/leroy-cursor.js" "$LEROY/logo.png" .
+mkdir -p fonts && cp "$LEROY"/fonts/* fonts/
+
+# the tool's page, with the embed styles and script added just before </head>
+# and </body>
+perl -pe 's#</head>#  <link rel="stylesheet" href="embed.css" />\n</head>#; s#</body>#<script type="module" src="embed.js"></script>\n</body>#' \
+    "$LEROY/pixel-lace.html" > index.html
+
+echo "Synced from $LEROY ($(git -C "$LEROY" rev-parse --short HEAD))"

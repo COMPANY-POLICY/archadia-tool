@@ -1,0 +1,30 @@
+# Archadia tool — embed
+
+The Archadia lace and logo tool, laid out to sit inside an iframe on a case
+study page: the work fills the frame, the controls float on the right and fold
+away, and the save buttons sit along the bottom.
+
+It's a copy of the tool in `copo-leroy-internal`, hosted with GitHub Pages.
+
+## Embed it
+
+```html
+<div style="position:relative; aspect-ratio:16/9; width:100%;">
+  <iframe src="https://YOUR-PAGES-URL/" title="Archadia tool" loading="lazy"
+          style="position:absolute; inset:0; width:100%; height:100%; border:0;"></iframe>
+</div>
+```
+
+Link options:
+
+- `?tab=logo` opens on the Logo tab (or `design`, `motion`)
+- `?panel=closed` starts with the controls folded away
+
+Below 720px wide the controls are hidden and only the work shows.
+
+## Update it
+
+When the tool changes in `copo-leroy-internal`, run `./sync.sh` here, then
+commit and push. It copies the latest files across and adds `embed.css` and
+`embed.js` to the page. Don't edit `index.html`, `lace.js` or `logo.js` here:
+the next sync overwrites them.
