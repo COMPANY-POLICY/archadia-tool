@@ -2,7 +2,7 @@
 
 The Archadia lace and logo tool, laid out to sit inside an iframe on a case
 study page: the work fills the frame, the controls float on the right and fold
-away. There are no save buttons.
+away. There are no save or record buttons.
 
 It's a copy of the tool in `copo-leroy-internal`, hosted with GitHub Pages.
 

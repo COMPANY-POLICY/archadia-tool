@@ -1,20 +1,32 @@
-// Embed extras: a button that folds the controls away, and a few link options
-// so the page embedding it can choose how it opens.
+// Embed extras: a button that folds the controls away (and a pill that brings
+// them back), and a few link options so the page embedding it can choose how
+// it opens.
 //   ?tab=logo     open on the Logo tab (or design / motion)
 //   ?panel=closed start with the controls folded away
 const q = new URLSearchParams(location.search);
+const body = document.body;
 
-const btn = document.createElement("button");
-btn.id = "panelToggle";
-document.body.append(btn);
-const label = () => {
-  const closed = document.body.classList.contains("panel-closed");
-  btn.textContent = closed ? "Controls" : "Hide";
-  btn.setAttribute("aria-expanded", String(!closed));
+const hide = document.createElement("button");
+hide.id = "panelToggle";
+hide.type = "button";
+hide.textContent = "×";
+hide.title = "Hide controls";
+hide.setAttribute("aria-label", "Hide controls");
+document.querySelector(".tabs").append(hide);
+
+const show = document.createElement("button");
+show.id = "panelOpen";
+show.type = "button";
+show.textContent = "Controls";
+body.append(show);
+
+const setOpen = (open) => {
+  body.classList.toggle("panel-closed", !open);
+  show.setAttribute("aria-expanded", String(open));
 };
-btn.addEventListener("click", () => { document.body.classList.toggle("panel-closed"); label(); });
-if (q.get("panel") === "closed") document.body.classList.add("panel-closed");
-label();
+hide.addEventListener("click", () => setOpen(false));
+show.addEventListener("click", () => setOpen(true));
+setOpen(q.get("panel") !== "closed");
 
 const tab = q.get("tab");
 if (tab) {

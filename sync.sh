@@ -10,7 +10,9 @@ mkdir -p fonts && cp "$LEROY"/fonts/* fonts/
 
 # the tool's page, with the embed styles and script added just before </head>
 # and </body>
-perl -pe 's#</head>#  <link rel="stylesheet" href="embed.css" />\n</head>#; s#</body>#<script type="module" src="embed.js"></script>\n</body>#' \
+# a version on the links, so browsers fetch the new embed files after a change
+V=$(date +%Y%m%d%H%M)
+perl -pe "s#</head>#  <link rel=\"stylesheet\" href=\"embed.css?v=$V\" />\\n</head>#; s#</body>#<script type=\"module\" src=\"embed.js?v=$V\"></script>\\n</body>#" \
     "$LEROY/pixel-lace.html" > index.html
 
 echo "Synced from $LEROY ($(git -C "$LEROY" rev-parse --short HEAD))"
