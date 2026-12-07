@@ -1,11 +1,83 @@
-// Embed extras: a button that folds the controls away (and a pill that brings
-// them back), and a few link options so the page embedding it can choose how
-// it opens.
+// Embed extras, on top of the full tool:
+//  - fewer controls: only the ones worth playing with in a case study
+//  - the lace is sized to the frame, not to a chosen panel size
+//  - the frame takes the work's background colour
+//  - a button that hides the panel, and a pill that brings it back
+// Link options for the page embedding it:
 //   ?tab=logo     open on the Logo tab (or design / motion)
-//   ?panel=closed start with the controls folded away
+//   ?panel=closed start with the panel hidden
 const q = new URLSearchParams(location.search);
 const body = document.body;
+const $ = (id) => document.getElementById(id);
 
+/* ---------- fewer controls ---------- */
+const off = (el) => el && el.classList.add("emb-off");
+// a control's whole row
+const offRow = (...ids) => ids.forEach((id) => {
+  const el = $(id);
+  off(el && (el.closest(".mini") || el.closest("label") || el));
+});
+// a heading and everything under it, up to the next heading
+const offSection = (panel, title) => {
+  const h = [...document.querySelectorAll(`#${panel} > h2`)]
+    .find((h) => h.textContent.trim().startsWith(title));
+  // stops at the next heading, or at a block that starts one (the logo's Type)
+  const starts = (el) => el.tagName === "H2" || el.querySelector(":scope > h2");
+  for (let el = h; el && (el === h || !starts(el)); el = el.nextElementSibling) off(el);
+};
+const rename = (panel, from, to) => {
+  const h = [...document.querySelectorAll(`#${panel} > h2`)].find((h) => h.textContent.trim() === from);
+  if (h) h.textContent = to;
+};
+
+// Design: colours, the grid, the motif and its parts
+rename("tab-design", "Panel", "Colour");
+offRow("preset", "pw");                                   // size follows the frame
+offRow("vary", "offset", "swell", "soft", "dither");
+offSection("tab-design", "Ink");
+offRow("source", "upload", "read", "zoom");               // image input is for the full tool
+["seedDown", "seed", "seedUp"].forEach((id) => off($(id)));
+offSection("tab-design", "Border");
+offSection("tab-design", "Riso");
+
+// Motion: what moves, how, and Play
+offRow("lag", "fps");
+off($("morphRow")); off($("seqList"));
+off(document.querySelector('#motion option[value="morph"]'));
+
+// Logo: the look, the word, and the few sliders that change it most
+offSection("tab-logo", "Source");
+offRow("lg-wide", "lg-track", "lg-n", "lg-scale", "lg-dy", "lg-core",
+       "lg-ink", "lg-grain", "lg-outw", "lg-solid", "lg-graddir");
+["lg-seedDown", "lg-seed", "lg-seedUp"].forEach((id) => off($(id)));
+
+/* ---------- the lace fills the frame ---------- */
+// The tool draws the lace at a set size; here that size is the frame's.
+const wrap = $("stageWrap");
+let sizeTimer;
+const fitLace = () => {
+  const r = wrap.getBoundingClientRect();
+  const w = Math.round(r.width - 32), h = Math.round(r.height - 32); // the tool keeps 16px each side
+  if (w < 200 || h < 200) return;
+  if (+$("pw").value === w && +$("ph").value === h) return;
+  $("pw").value = w;
+  $("ph").value = h;
+  $("pw").dispatchEvent(new Event("change"));
+};
+new ResizeObserver(() => { clearTimeout(sizeTimer); sizeTimer = setTimeout(fitLace, 200); })
+  .observe(wrap);
+
+/* ---------- the frame takes the work's background ---------- */
+const syncFrame = () => {
+  const logo = !$("logoStage").hidden;
+  const v = ($(logo ? "lg-vBgC" : "v-bg")?.textContent || "").trim();
+  body.style.setProperty("--frame", /^#[0-9a-f]{6}$/i.test(v) ? v : "#fbf4dd");
+};
+new MutationObserver(syncFrame).observe($("v-bg"), { childList: true, characterData: true, subtree: true });
+new MutationObserver(syncFrame).observe($("lg-vBgC"), { childList: true, characterData: true, subtree: true });
+new MutationObserver(syncFrame).observe($("logoStage"), { attributes: true, attributeFilter: ["hidden"] });
+
+/* ---------- hide and show the panel ---------- */
 const hide = document.createElement("button");
 hide.id = "panelToggle";
 hide.type = "button";
@@ -28,13 +100,14 @@ hide.addEventListener("click", () => setOpen(false));
 show.addEventListener("click", () => setOpen(true));
 setOpen(q.get("panel") !== "closed");
 
-const tab = q.get("tab");
-if (tab) {
-  // the tool wires its tabs up once its own module has loaded
-  const open = () => {
-    const b = document.querySelector(`.tabs [data-tab="${tab}"]`);
-    if (b) b.click();
-  };
-  if (document.readyState === "complete") setTimeout(open, 300);
-  else addEventListener("load", () => setTimeout(open, 300));
-}
+/* ---------- start ---------- */
+const start = () => {
+  fitLace();
+  syncFrame();
+  const tab = q.get("tab");
+  const b = tab && document.querySelector(`.tabs [data-tab="${tab}"]`);
+  if (b) b.click();
+};
+// the tool wires itself up once its own module has loaded
+if (document.readyState === "complete") setTimeout(start, 300);
+else addEventListener("load", () => setTimeout(start, 300));

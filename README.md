@@ -15,7 +15,7 @@ It's a copy of the tool in `copo-leroy-internal`, hosted with GitHub Pages.
 </div>
 ```
 
-It opens on the Design tab (the lace). Link options:
+It opens on the Design tab (the lace), which fills the frame at any size. The panel has only the main controls; the full set is in copo-leroy-internal. Link options:
 
 - `?tab=logo` opens on the Logo tab (or `design`, `motion`)
 - `?panel=closed` starts with the controls folded away
