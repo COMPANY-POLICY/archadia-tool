@@ -154,12 +154,34 @@ const pick = (host, hex) => {
   const b = document.querySelector(`#${host} button[data-hex="${hex}" i]`);
   if (b && b.dataset.on !== "true") b.click();
 };
+// The change is a cross-fade: the last frame in the old colours is laid over
+// the logo and fades out as the new colours come in under it. Each round starts
+// on the still logo, so the two line up.
+const FADE_MS = 700;
+const veil = document.createElement("canvas");
+veil.id = "embVeil";
+$("logoStage").append(veil);
 addEventListener("emb:loop", (e) => {
   if (!logoRounds || $("logoStage").hidden) return;
   const r = LOGO_ROUNDS[e.detail % LOGO_ROUNDS.length];
+  const now = document.querySelector(`#lg-bgSw button[data-on="true"]`)?.dataset.hex?.toLowerCase();
+  const nowInk = document.querySelector(`#lg-inkSw button[data-on="true"]`)?.dataset.hex?.toLowerCase();
+  if (now === r.bg && nowInk === r.ink) return;
+  const c = $("lg-c");
+  veil.width = c.width; veil.height = c.height;
+  veil.getContext("2d").drawImage(c, 0, 0);
+  Object.assign(veil.style, { left: c.offsetLeft + "px", top: c.offsetTop + "px",
+    width: c.offsetWidth + "px", height: c.offsetHeight + "px",
+    transition: "none", opacity: "1", display: "block" });
   pick("lg-bgSw", r.bg);
   pick("lg-inkSw", r.ink);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    veil.style.transition = `opacity ${FADE_MS}ms ease`;
+    veil.style.opacity = "0";
+  }));
 });
+// put away once faded (redrawing in the new colours can hold up the start)
+veil.addEventListener("transitionend", () => { if (veil.style.opacity === "0") veil.style.display = "none"; });
 for (const id of ["lg-bgSw", "lg-inkSw"]) {
   $(id).addEventListener("click", (e) => { if (e.isTrusted) logoRounds = false; });
 }
