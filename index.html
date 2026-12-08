@@ -186,7 +186,7 @@
       #stageWrap { width: 100%; align-self: auto; min-height: 60vh; }
     }
   </style>
-  <link rel="stylesheet" href="embed.css?v=202612081419" />
+  <link rel="stylesheet" href="embed.css?v=202612081421" />
 </head>
 <body>
 <header class="topnav">
@@ -1400,11 +1400,13 @@ function frameFor(n) {
   }
 }
 
-function stopMotion() {
+function stopMotion(pause) { // embed: pause
+  anim.paused = !!pause;
   anim.on = false;
   cancelAnimationFrame(anim.raf);
   $("play").dataset.on = "false";
   $("play").textContent = "Play";
+  if (pause) return; // embed: pause
   if (target === "logo") logoMod?.still();
   else draw();
 }
@@ -1412,7 +1414,8 @@ function stopMotion() {
 function startMotion() {
   if (target === "logo" ? !logoMod : !grid) return;
   anim.on = true;
-  anim.beat = 0;
+  if (!anim.paused) anim.beat = 0; // embed: pause
+  anim.paused = false;
   anim.last = performance.now();
   $("play").dataset.on = "true";
   $("play").textContent = "Stop";
@@ -1577,7 +1580,7 @@ $("motion").addEventListener("change", (e) => {
   startMotion();
   writeHash();
 });
-$("play").addEventListener("click", () => (anim.on ? stopMotion() : startMotion()));
+$("play").addEventListener("click", () => (anim.on ? stopMotion(true /* embed: pause */) : startMotion()));
 // Recording renders the motion frame by frame and encodes each one, rather
 // than filming the canvas as it plays. Filmed live, a large panel drops frames
 // whenever it draws slower than the frame rate, and the browser's own recorder
@@ -1963,6 +1966,6 @@ window.__build = build;
 window.__draw = draw;
 window.__frameAt = frameAt; // dev hook: render a given motion frame directly
 </script>
-<script type="module" src="embed.js?v=202612081419"></script>
+<script type="module" src="embed.js?v=202612081421"></script>
 </body>
 </html>

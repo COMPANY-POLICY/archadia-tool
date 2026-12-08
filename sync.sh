@@ -41,4 +41,10 @@ function embLoop(k){
 JS
 [ "$(grep -c "embed: loops" logo.js)" = 2 ] || { echo "sync.sh: the logo loop patch no longer matches logo.js" >&2; exit 1; }
 
+# Play / Stop becomes Play / Pause: pausing holds the frame on screen, and
+# playing again carries on from it. Any other stop (a tab, a new setting)
+# still resets, so the motion starts again from the beginning.
+perl -0pi -e 's/function stopMotion\(\) \{\n  anim\.on = false;/function stopMotion(pause) { \/\/ embed: pause\n  anim.paused = !!pause;\n  anim.on = false;/; s/(\$\("play"\)\.textContent = "Play";\n)(  if \(target === "logo"\) logoMod\?\.still\(\);)/${1}  if (pause) return; \/\/ embed: pause\n${2}/; s/(function startMotion\(\) \{\n[^\n]*\n  anim\.on = true;\n)  anim\.beat = 0;/${1}  if (!anim.paused) anim.beat = 0; \/\/ embed: pause\n  anim.paused = false;/; s/\(anim\.on \? stopMotion\(\) : startMotion\(\)\)/(anim.on ? stopMotion(true \/* embed: pause *\/) : startMotion())/' index.html
+[ "$(grep -c "embed: pause" index.html)" = 4 ] || { echo "sync.sh: the pause patch no longer matches pixel-lace.html" >&2; exit 1; }
+
 echo "Synced from $LEROY ($(git -C "$LEROY" rev-parse --short HEAD))"
