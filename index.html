@@ -186,7 +186,7 @@
       #stageWrap { width: 100%; align-self: auto; min-height: 60vh; }
     }
   </style>
-  <link rel="stylesheet" href="embed.css?v=202612081422" />
+  <link rel="stylesheet" href="embed.css?v=202612081427" />
 </head>
 <body>
 <header class="topnav">
@@ -1385,6 +1385,7 @@ function frameFor(n) {
         const leg = hold + run, total = leg * seqGrids.length;
         const k = ((n % total) + total) % total;
         const i = Math.floor(k / leg), j = (i + 1) % seqGrids.length;
+        { const r = Math.floor(n / leg); if (anim.embPhoto !== r) { anim.embPhoto = r; setTimeout(() => dispatchEvent(new CustomEvent("emb:photo", { detail: r }))); } } // embed: photo rounds
         return { loose: formPair(seqGrids[i], seqGrids[j], `${i}>${j}`), ...move(k % leg - hold), ...look };
       }
       if (seqGrids.length === 1) return null; // nothing to cross to yet
@@ -1966,6 +1967,6 @@ window.__build = build;
 window.__draw = draw;
 window.__frameAt = frameAt; // dev hook: render a given motion frame directly
 </script>
-<script type="module" src="embed.js?v=202612081422"></script>
+<script type="module" src="embed.js?v=202612081427"></script>
 </body>
 </html>

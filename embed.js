@@ -172,6 +172,7 @@ let laceMotion = "branch"; // the Design tab's motion, kept while Photos has the
 // how the stitches move (the Move menu): each tab keeps its own, and the
 // photos start on Swap
 let laceMove = "contract", photosMove = "swap";
+let laceColours = null; // the lace colours, kept while Photos cycles its own
 const setMove = (v) => {
   if ($("transition").value === v) return;
   $("transition").value = v;
@@ -195,6 +196,7 @@ photosTab.addEventListener("click", () => {
   setBorder(false); // the photos on their own, without the lace's frame
   if ($("motion").value !== "morph") laceMotion = $("motion").value;
   laceMove = $("transition").value;
+  laceColours = { bg: onHex("bgSw"), ink: onHex("inkSw") };
   setMove(photosMove);
   loadPhotos();
   // The tool wires its tabs after this file has run, so it takes this tab for
@@ -216,6 +218,7 @@ for (const t of document.querySelectorAll('.tabs [data-tab="design"], .tabs [dat
     setBorder(true);
     photosMove = $("transition").value;
     setMove(laceMove);
+    if (laceColours) { pick("bgSw", laceColours.bg); pick("inkSw", laceColours.ink); }
     if (t.dataset.tab === "design" && $("motion").value === "morph") setMotion(laceMotion);
   });
 }
@@ -340,28 +343,39 @@ const FADE_MS = 700;
 const veil = document.createElement("canvas");
 veil.id = "embVeil";
 $("wrap").append(veil); // in with the panel, so it can sit under it
-addEventListener("emb:loop", (e) => {
-  if (!logoRounds || $("logoStage").hidden) return;
-  const r = LOGO_ROUNDS[e.detail % LOGO_ROUNDS.length];
-  const on = (host) => document.querySelector(`#${host} button[data-on="true"]`)?.dataset.hex?.toLowerCase();
-  if (on("lg-bgSw") === r.bg && on("lg-inkSw") === r.ink) return;
+const onHex = (host) => document.querySelector(`#${host} button[data-on="true"]`)?.dataset.hex?.toLowerCase();
+const cycle = (round, bgHost, inkHost, canvas) => {
+  const r = LOGO_ROUNDS[round % LOGO_ROUNDS.length];
+  if (onHex(bgHost) === r.bg && onHex(inkHost) === r.ink) return;
   const dpr = devicePixelRatio || 1;
   veil.width = Math.round(innerWidth * dpr);
   veil.height = Math.round(innerHeight * dpr);
   const g = veil.getContext("2d");
   g.fillStyle = getComputedStyle(document.body).backgroundColor;
   g.fillRect(0, 0, veil.width, veil.height);
-  const c = $("lg-c"), b = c.getBoundingClientRect();
-  g.drawImage(c, b.left * dpr, b.top * dpr, b.width * dpr, b.height * dpr);
+  const b = canvas.getBoundingClientRect();
+  g.drawImage(canvas, b.left * dpr, b.top * dpr, b.width * dpr, b.height * dpr);
   Object.assign(veil.style, { transition: "none", opacity: "1", display: "block" });
-  pick("lg-bgSw", r.bg);
-  pick("lg-inkSw", r.ink);
+  pick(bgHost, r.bg);
+  pick(inkHost, r.ink);
   requestAnimationFrame(() => requestAnimationFrame(() => {
     veil.style.transition = `opacity ${FADE_MS}ms ease`;
     veil.style.opacity = "0";
   }));
+};
+addEventListener("emb:loop", (e) => {
+  if (logoRounds && !$("logoStage").hidden) cycle(e.detail, "lg-bgSw", "lg-inkSw", $("lg-c"));
+});
+// The photos go through the same three, one per photo as it comes in (an
+// "emb:photo" event added by sync.sh); the lace colours come back on leaving.
+let photoRounds = true;
+addEventListener("emb:photo", (e) => {
+  if (photoRounds && body.classList.contains("emb-photos")) cycle(e.detail, "bgSw", "inkSw", $("stage"));
 });
 veil.addEventListener("transitionend", () => { if (veil.style.opacity === "0") veil.style.display = "none"; });
+for (const id of ["bgSw", "inkSw"]) {
+  $(id).addEventListener("click", (e) => { if (e.isTrusted && body.classList.contains("emb-photos")) photoRounds = false; });
+}
 for (const id of ["lg-bgSw", "lg-inkSw"]) {
   $(id).addEventListener("click", (e) => { if (e.isTrusted) logoRounds = false; });
 }
