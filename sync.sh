@@ -20,4 +20,9 @@ perl -pi -e 's/(\bscatter: )0,/${1}0.15,/; s/(id="scatter" [^>]*value=")0"/${1}0
 # the lace's motion: more steps, and more of it moving
 perl -pi -e 's/(motion: "branch", lag: 0, fps: 8, amount: )0\.4(, flare: 0\.6, steps: )15,/${1}0.75${2}39,/; s/(id="steps" [^>]*value=")15"/${1}39"/; s/(id="amount" [^>]*value=")0\.4"/${1}0.75"/' index.html
 
+# The logo's fade plays once and stays on the logo; in the embed it goes round
+# again: hold on the logo, break up and come back, hold, and so on.
+perl -pi -e 's/^(\s*)(const run = steps \+ lag, j = Math\.min\(run, Math\.max\(0, n - hold\)\);)/${1}n = n % (hold + steps + lag + 1); \/\/ embed: loops\n${1}${2}/' logo.js
+grep -q "embed: loops" logo.js || { echo "sync.sh: the logo loop patch no longer matches logo.js" >&2; exit 1; }
+
 echo "Synced from $LEROY ($(git -C "$LEROY" rev-parse --short HEAD))"

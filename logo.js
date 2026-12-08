@@ -1050,6 +1050,7 @@ export function frame(n, M){
     const steps = Math.max(2, Math.round(M.steps));
     const lag = Math.round(M.lag * fps);
     const hold = Math.max(1, Math.round((0.4 + M.amount*3)*fps));
+    n = n % (hold + steps + lag + 1); // embed: loops
     const run = steps + lag, j = Math.min(run, Math.max(0, n - hold));
     if(j >= run){ still(); return; }            // lands on the logo itself, and stays
     const at = (x) => Math.max(0, Math.min(steps, x))/steps;
