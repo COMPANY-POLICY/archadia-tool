@@ -84,6 +84,42 @@ for (const p of document.querySelectorAll("aside .tabpanel")) {
   h?.classList.add("emb-first");
 }
 
+/* ---------- a caret either side of each slider, for one step at a time ---------- */
+// Spans, not buttons: a click on a label goes to the first button inside it,
+// so a button here would step every time the slider's name was clicked.
+const nudge = (input, dir) => {
+  const before = input.value;
+  dir < 0 ? input.stepDown() : input.stepUp();
+  if (input.value === before) return;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+  input.dispatchEvent(new Event("change", { bubbles: true }));
+};
+const caret = (input, dir) => {
+  const c = document.createElement("span");
+  c.className = "emb-caret";
+  c.setAttribute("role", "button");
+  c.setAttribute("aria-label", dir < 0 ? "Less" : "More");
+  c.textContent = dir < 0 ? "‹" : "›";
+  // held down, it keeps stepping
+  let hold;
+  const stop = () => clearTimeout(hold);
+  c.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    nudge(input, dir);
+    const again = (wait) => { hold = setTimeout(() => { nudge(input, dir); again(60); }, wait); };
+    again(400);
+  });
+  for (const ev of ["pointerup", "pointerleave", "pointercancel"]) c.addEventListener(ev, stop);
+  c.addEventListener("click", (e) => e.preventDefault()); // not passed on to the label
+  return c;
+};
+for (const input of document.querySelectorAll("aside input[type=range]")) {
+  const box = document.createElement("div");
+  box.className = "emb-slider";
+  input.before(box);
+  box.append(caret(input, -1), input, caret(input, 1));
+}
+
 /* ---------- the lace fills the frame ---------- */
 // The tool draws the lace at a set size; here that size is the frame's.
 const wrap = $("stageWrap");
