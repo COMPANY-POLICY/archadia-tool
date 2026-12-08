@@ -31,7 +31,8 @@ const rename = (panel, from, to) => {
 };
 
 // Design: colours, the grid, the motif and its parts
-rename("tab-design", "Panel", "Colour");
+// the two colour rows open the tab with no heading over them
+off([...document.querySelectorAll("#tab-design > h2")].find((h) => h.textContent.trim() === "Panel"));
 offRow("preset", "pw");                                   // size follows the frame
 offRow("vary", "offset", "swell", "soft", "dither");
 offSection("tab-design", "Ink");
@@ -78,9 +79,10 @@ new ResizeObserver(pinBar).observe(tabs);
 // in its own bar the "logo:" on the logo's two motions says nothing
 for (const o of $("motion").options) o.textContent = o.textContent.replace(/^logo: /, "");
 
-// The first section heading showing in each tab has no rule above it.
+// A section heading that opens its tab has no rule above it.
 for (const p of document.querySelectorAll("aside .tabpanel")) {
-  const h = [...p.querySelectorAll("h2")].find((h) => !h.closest(".emb-off"));
+  const first = [...p.children].find((el) => !el.classList.contains("emb-off") && !el.hidden);
+  const h = first?.tagName === "H2" ? first : first?.querySelector(":scope > h2:first-child");
   h?.classList.add("emb-first");
 }
 
