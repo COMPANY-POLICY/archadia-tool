@@ -88,11 +88,11 @@ aside .row { margin-top: 4px !important; }
 #embMotion .emb-play select { width: 100%; background: #fff; }
 #embMotion #play { flex: none; width: 64px; height: 24px; padding: 0; font-weight: 600;
   background: var(--ink); color: #fff; border-color: var(--ink); }
-#embMotion .emb-timing summary { margin-top: 8px; cursor: pointer; color: var(--ink-muted);
-  list-style: none; user-select: none; }
-#embMotion .emb-timing summary::before { content: "▸"; display: inline-block; width: 12px; }
-#embMotion .emb-timing[open] summary::before { content: "▾"; }
 #embMotion .emb-timing > div { padding-top: 8px; }
+#embMotion .emb-timing label { margin-bottom: 0; }
+/* Steps and Amount stay at their starting values (39 and 0.75 for the lace,
+   15 steps and a 1.6s hold for the logo), so only the Move menu shows */
+#embMotion label:has(#steps), #embMotion label:has(#amount) { display: none; }
 #embMotion .emb-timing select { background: #fff; }
 
 /* the switcher: three pictures centred under the work */

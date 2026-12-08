@@ -82,14 +82,14 @@ off(document.querySelector('#tab-logo [data-for="text"]'));
 // The tool keeps Motion as its own tab, which plays whichever piece was open
 // last. Motion isn't another part of the design, it plays the piece on
 // screen, so here it is a bar of its own at the top of the panel: Play and which
-// motion, with the finer timing folded away. The tool already keeps separate
+// motion, with the Move menu under them. The tool already keeps separate
 // motion settings for the lace and the logo, and lists only each one's motions.
 off(document.querySelector('.tabs [data-tab="motion"]'));
 const tm = $("tab-motion");
 const bar = document.createElement("div");
 bar.id = "embMotion";
 bar.innerHTML = '<div class="emb-play"></div>' +
-  '<details class="emb-timing"><summary>Timing</summary><div></div></details>';
+  '<div class="emb-timing"><div></div></div>';
 const motionRow = $("motion").closest("label");
 const playRow = $("play").closest(".row");
 bar.querySelector(".emb-play").append($("play"), motionRow);
@@ -160,7 +160,7 @@ const loadPhotos = async () => {
 const morphOpt = document.querySelector('#motion option[value="morph"]');
 off(morphOpt); // chosen by the tab, not the menu
 let laceMotion = "branch"; // the Design tab's motion, kept while Photos has the lace
-// how the stitches move (the Timing menu): each tab keeps its own, and the
+// how the stitches move (the Move menu): each tab keeps its own, and the
 // photos start on Swap
 let laceMove = "contract", photosMove = "swap";
 const setMove = (v) => {
@@ -253,7 +253,7 @@ const laceIcon = () => {
   switcher.children[0].style.backgroundImage = `url(${t.toDataURL()})`;
 };
 
-// The move menu under Timing gets a name, so it reads as a row like the rest.
+// The move menu gets a name, so it reads as a row like the rest.
 {
   const name = document.createElement("span");
   name.textContent = "Move";
@@ -266,7 +266,6 @@ const titleCase = (str) => str.replace(/(^|\s)([a-z])/g, (m, sp, ch) => sp + ch.
 for (const span of document.querySelectorAll("aside label > span")) {
   for (const n of span.childNodes) if (n.nodeType === 3) n.textContent = titleCase(n.textContent);
 }
-$("embMotion").querySelector("summary").textContent = "Timing";
 
 /* ---------- a caret either side of each slider, for one step at a time ---------- */
 // Spans, not buttons: a click on a label goes to the first button inside it,
