@@ -45,9 +45,9 @@ body.panel-closed aside { transform: translateX(calc(100% + 24px)); opacity: 0;
   font-size: 15px; font-weight: 400; line-height: 1; }
 .tabs #panelToggle:hover { background: var(--accent-soft); color: var(--ink); }
 
-/* no section names: a thin rule is all that separates one group from the next */
-aside h2 { height: 0; margin: 10px 0; padding: 0; overflow: hidden; font-size: 0;
-  border-top: 1px solid var(--border); }
+/* no section names or rules: a little extra space is all that separates groups */
+aside h2 { height: 0; margin: 12px 0 0; padding: 0; overflow: hidden; font-size: 0;
+  border: none; }
 aside h2.emb-first { display: none; }
 
 /* rows: name, control, value, on one line */
