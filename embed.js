@@ -45,6 +45,7 @@ offSection("tab-design", "Riso");
 offRow("lag", "fps");
 off($("morphRow")); off($("seqList"));
 off(document.querySelector('#motion option[value="morph"]'));
+off(document.querySelector('#motion option[value="gather"]'));
 
 // Logo: its colours and the few sliders that change it most
 offSection("tab-logo", "Source");
