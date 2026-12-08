@@ -163,6 +163,21 @@ const loadPhotos = async () => {
 const morphOpt = document.querySelector('#motion option[value="morph"]');
 off(morphOpt); // chosen by the tab, not the menu
 let laceMotion = "branch"; // the Design tab's motion, kept while Photos has the lace
+// how the stitches move (the Timing menu): each tab keeps its own, and the
+// photos start on Swap
+let laceMove = "contract", photosMove = "swap";
+const setMove = (v) => {
+  if ($("transition").value === v) return;
+  $("transition").value = v;
+  $("transition").dispatchEvent(new Event("change", { bubbles: true }));
+};
+// the lace's frame: always on in the Design tab here (its switch is hidden)
+const setBorder = (on) => {
+  const b = $("borderSw");
+  if (b.checked === on) return;
+  b.checked = on;
+  b.dispatchEvent(new Event("change"));
+};
 const setMotion = (v) => {
   $("motion").value = v;
   $("motion").dispatchEvent(new Event("change", { bubbles: true }));
@@ -171,7 +186,10 @@ photosTab.addEventListener("click", () => {
   if (body.classList.contains("emb-photos")) return;
   document.querySelector('.tabs [data-tab="design"]').click(); // the tool puts up the lace
   body.classList.add("emb-photos");
+  setBorder(false); // the photos on their own, without the lace's frame
   if ($("motion").value !== "morph") laceMotion = $("motion").value;
+  laceMove = $("transition").value;
+  setMove(photosMove);
   if (!photosIn) loadPhotos();
   else setMotion("morph");
   // The tool wires its tabs after this file has run, so it takes this tab for
@@ -189,6 +207,9 @@ for (const t of document.querySelectorAll('.tabs [data-tab="design"], .tabs [dat
     if (!body.classList.contains("emb-photos")) return;
     body.classList.remove("emb-photos");
     photosTab.setAttribute("aria-selected", "false");
+    setBorder(true);
+    photosMove = $("transition").value;
+    setMove(laceMove);
     if (t.dataset.tab === "design" && $("motion").value === "morph") setMotion(laceMotion);
   });
 }
@@ -381,10 +402,10 @@ setOpen(q.get("panel") !== "closed");
 /* ---------- start ---------- */
 const start = () => {
   fitLace();
+  laceIcon(); // the whole lace, before the motion starts growing it from nothing
   syncFrame();
   autoplay();
   markSwitch();
-  setTimeout(laceIcon, 600); // the lace drawn at the frame's size by then
   const tab = q.get("tab");
   const b = tab && document.querySelector(`.tabs [data-tab="${tab}"]`);
   if (b) b.click();
