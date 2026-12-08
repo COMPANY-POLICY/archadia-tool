@@ -5,8 +5,8 @@
 :root { --panel-w: 264px; --gutter: 14px; }
 
 /* the frame takes the work's background; embed.js keeps --frame in step */
-html, body { overflow: hidden; height: 100%; background: var(--frame, #fbf4dd);
-  transition: background .3s ease; }
+/* no fade: when the logo changes colour between rounds, the frame cuts with it */
+html, body { overflow: hidden; height: 100%; background: var(--frame, #fbf4dd); }
 
 #wrap { position: fixed; inset: 0; padding: 0; gap: 0; display: block; }
 

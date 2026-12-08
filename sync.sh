@@ -22,7 +22,20 @@ perl -pi -e 's/(motion: "branch", lag: 0, fps: 8, amount: )0\.4(, flare: 0\.6, s
 
 # The logo's fade plays once and stays on the logo; in the embed it goes round
 # again: hold on the logo, break up and come back, hold, and so on.
-perl -pi -e 's/^(\s*)(const run = steps \+ lag, j = Math\.min\(run, Math\.max\(0, n - hold\)\);)/${1}n = n % (hold + steps + lag + 1); \/\/ embed: loops\n${1}${2}/' logo.js
-grep -q "embed: loops" logo.js || { echo "sync.sh: the logo loop patch no longer matches logo.js" >&2; exit 1; }
+# Each new round is announced (an "emb:loop" event on window, with the round's
+# number), so embed.js can change the colours between rounds. Fly in already
+# goes round; it only gets the announcement.
+perl -pi -e 's/^(\s*)(const run = steps \+ lag, j = Math\.min\(run, Math\.max\(0, n - hold\)\);)/${1}{ const cyc = hold + steps + lag + 1; embLoop(Math.floor(n \/ cyc)); n = n % cyc; } \/\/ embed: loops\n${1}${2}/; s/^(\s*)(const cyc = D \+ PAUSE, t = .*)$/${1}${2}\n${1}embLoop(Math.floor(n \/ fps \/ cyc)); \/\/ embed: loops/' logo.js
+cat >> logo.js <<'JS'
+
+// embed: tells the page each time a looping logo motion starts a new round
+let embRound = null;
+function embLoop(k){
+  if(k === embRound) return;
+  embRound = k;
+  dispatchEvent(new CustomEvent('emb:loop', {detail: k}));
+}
+JS
+[ "$(grep -c "embed: loops" logo.js)" = 2 ] || { echo "sync.sh: the logo loop patch no longer matches logo.js" >&2; exit 1; }
 
 echo "Synced from $LEROY ($(git -C "$LEROY" rev-parse --short HEAD))"

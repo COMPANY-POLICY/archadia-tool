@@ -140,6 +140,30 @@ for (const input of document.querySelectorAll("aside input[type=range]")) {
   box.append(caret(input, -1), input, caret(input, 1));
 }
 
+/* ---------- the logo's colours change each round ---------- */
+// Round by round the looping logo goes through three of the palette's
+// pairings: olive on cream, yellow on olive, olive on dark olive. Picking a
+// colour by hand stops the cycle, so the choice stays.
+const LOGO_ROUNDS = [
+  { bg: "#fbf4dd", ink: "#86842d" }, // cream, medium green particles
+  { bg: "#86842d", ink: "#fff278" }, // medium green, yellow particles
+  { bg: "#403b12", ink: "#86842d" }, // dark green, medium green particles
+];
+let logoRounds = true;
+const pick = (host, hex) => {
+  const b = document.querySelector(`#${host} button[data-hex="${hex}" i]`);
+  if (b && b.dataset.on !== "true") b.click();
+};
+addEventListener("emb:loop", (e) => {
+  if (!logoRounds || $("logoStage").hidden) return;
+  const r = LOGO_ROUNDS[e.detail % LOGO_ROUNDS.length];
+  pick("lg-bgSw", r.bg);
+  pick("lg-inkSw", r.ink);
+});
+for (const id of ["lg-bgSw", "lg-inkSw"]) {
+  $(id).addEventListener("click", (e) => { if (e.isTrusted) logoRounds = false; });
+}
+
 /* ---------- the lace fills the frame ---------- */
 // The tool draws the lace at a set size; here that size is the frame's.
 const wrap = $("stageWrap");

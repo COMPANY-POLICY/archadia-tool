@@ -987,6 +987,7 @@ function introFrame(n, M){
   const I = INTROS[M.motion];
   const fps = Math.max(1, M.fps), D = I.D;
   const cyc = D + PAUSE, t = ((n/fps) % cyc + cyc) % cyc;
+  embLoop(Math.floor(n / fps / cyc)); // embed: loops
   if(t >= D){ still(); return; }                  // landed: the logo itself
   const {dots, cx, cy, maxR, dot} = introPlan(M);
   // Amount is how much of the run the stagger takes up
@@ -1050,7 +1051,7 @@ export function frame(n, M){
     const steps = Math.max(2, Math.round(M.steps));
     const lag = Math.round(M.lag * fps);
     const hold = Math.max(1, Math.round((0.4 + M.amount*3)*fps));
-    n = n % (hold + steps + lag + 1); // embed: loops
+    { const cyc = hold + steps + lag + 1; embLoop(Math.floor(n / cyc)); n = n % cyc; } // embed: loops
     const run = steps + lag, j = Math.min(run, Math.max(0, n - hold));
     if(j >= run){ still(); return; }            // lands on the logo itself, and stays
     const at = (x) => Math.max(0, Math.min(steps, x))/steps;
@@ -1170,3 +1171,11 @@ function drawMarks(marks){
 export function still(){ paint(ctx, $('alpha').checked); }
 export const canvas = cv;
 export const recordingName = () => fileBase();
+
+// embed: tells the page each time a looping logo motion starts a new round
+let embRound = null;
+function embLoop(k){
+  if(k === embRound) return;
+  embRound = k;
+  dispatchEvent(new CustomEvent('emb:loop', {detail: k}));
+}
