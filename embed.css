@@ -138,3 +138,8 @@ body.panel-closed #panelOpen { opacity: 1; pointer-events: auto; }
 aside select { appearance: none; -webkit-appearance: none; padding-right: 26px !important;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23181818' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
   background-repeat: no-repeat !important; background-position: right 10px center !important; background-size: 10px 6px !important; }
+
+/* Photos: no Motion row, so the close button sits at the end of the Move row */
+body.emb-photos #embMotion { position: sticky; }
+body.emb-photos #embMotion .emb-play { position: absolute; right: 12px; top: 0; bottom: 0; }
+body.emb-photos #embMotion .emb-timing > div { padding-top: 0; }
