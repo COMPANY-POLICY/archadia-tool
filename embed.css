@@ -5,10 +5,11 @@
 :root { --panel-w: 264px; --gutter: 14px; }
 
 /* the frame takes the work's background; embed.js keeps --frame in step */
-/* the frame fades with the logo when its colours change between rounds (embed.js) */
-html, body { overflow: hidden; height: 100%; background: var(--frame, #fbf4dd);
-  transition: background .7s ease; }
-#embVeil { position: absolute; display: none; pointer-events: none; z-index: 1; }
+html, body { overflow: hidden; height: 100%; background: var(--frame, #fbf4dd); }
+/* the logo's colour change between rounds: a picture of the old frame, fading
+   out over everything but the panel (embed.js) */
+#embVeil { position: fixed; inset: 0; width: 100%; height: 100%; display: none;
+  pointer-events: none; z-index: 4; }
 
 #wrap { position: fixed; inset: 0; padding: 0; gap: 0; display: block; }
 

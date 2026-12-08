@@ -48,6 +48,11 @@ off(document.querySelector('#motion option[value="morph"]'));
 
 // Logo: its colours and the few sliders that change it most
 offSection("tab-logo", "Source");
+// "Particle size (px)" reads as Particle Size here
+{
+  const t = [...$("lg-vDotpx").parentElement.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes("Particle size"));
+  if (t) t.textContent = "Particle Size ";
+}
 // only the one look (Variant 1), so neither its menu nor the Look heading
 offRow("lg-preset");
 off([...document.querySelectorAll("#tab-logo > h2")].find((h) => h.textContent.trim() === "Look"));
@@ -154,25 +159,30 @@ const pick = (host, hex) => {
   const b = document.querySelector(`#${host} button[data-hex="${hex}" i]`);
   if (b && b.dataset.on !== "true") b.click();
 };
-// The change is a cross-fade: the last frame in the old colours is laid over
-// the logo and fades out as the new colours come in under it. Each round starts
-// on the still logo, so the two line up.
+// The change is a cross-fade over the whole frame: a picture of the frame in
+// the old colours (its background, and the logo's last frame where it sits) is
+// laid over everything but the panel, and fades out once the logo has redrawn
+// in the new colours under it. One layer for all of it, so the logo and the
+// frame around it can't drift apart. Each round starts on the still logo, so
+// the picture lines up with what comes in under it.
 const FADE_MS = 700;
 const veil = document.createElement("canvas");
 veil.id = "embVeil";
-$("logoStage").append(veil);
+$("wrap").append(veil); // in with the panel, so it can sit under it
 addEventListener("emb:loop", (e) => {
   if (!logoRounds || $("logoStage").hidden) return;
   const r = LOGO_ROUNDS[e.detail % LOGO_ROUNDS.length];
-  const now = document.querySelector(`#lg-bgSw button[data-on="true"]`)?.dataset.hex?.toLowerCase();
-  const nowInk = document.querySelector(`#lg-inkSw button[data-on="true"]`)?.dataset.hex?.toLowerCase();
-  if (now === r.bg && nowInk === r.ink) return;
-  const c = $("lg-c");
-  veil.width = c.width; veil.height = c.height;
-  veil.getContext("2d").drawImage(c, 0, 0);
-  Object.assign(veil.style, { left: c.offsetLeft + "px", top: c.offsetTop + "px",
-    width: c.offsetWidth + "px", height: c.offsetHeight + "px",
-    transition: "none", opacity: "1", display: "block" });
+  const on = (host) => document.querySelector(`#${host} button[data-on="true"]`)?.dataset.hex?.toLowerCase();
+  if (on("lg-bgSw") === r.bg && on("lg-inkSw") === r.ink) return;
+  const dpr = devicePixelRatio || 1;
+  veil.width = Math.round(innerWidth * dpr);
+  veil.height = Math.round(innerHeight * dpr);
+  const g = veil.getContext("2d");
+  g.fillStyle = getComputedStyle(document.body).backgroundColor;
+  g.fillRect(0, 0, veil.width, veil.height);
+  const c = $("lg-c"), b = c.getBoundingClientRect();
+  g.drawImage(c, b.left * dpr, b.top * dpr, b.width * dpr, b.height * dpr);
+  Object.assign(veil.style, { transition: "none", opacity: "1", display: "block" });
   pick("lg-bgSw", r.bg);
   pick("lg-inkSw", r.ink);
   requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -180,7 +190,6 @@ addEventListener("emb:loop", (e) => {
     veil.style.opacity = "0";
   }));
 });
-// put away once faded (redrawing in the new colours can hold up the start)
 veil.addEventListener("transitionend", () => { if (veil.style.opacity === "0") veil.style.display = "none"; });
 for (const id of ["lg-bgSw", "lg-inkSw"]) {
   $(id).addEventListener("click", (e) => { if (e.isTrusted) logoRounds = false; });
