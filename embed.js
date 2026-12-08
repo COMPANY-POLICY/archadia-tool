@@ -229,14 +229,14 @@ document.querySelector('.tabs [data-tab="design"]').addEventListener("click", ()
 });
 
 /* ---------- a switcher of three pictures under the work ---------- */
-// The lace, the chair and the logo, each opening its tab. The lace's picture
+// The chair, the lace and the logo, each opening its tab. The lace's picture
 // is cut from the lace itself once it has been drawn.
 const switcher = document.createElement("nav");
 switcher.id = "embSwitch";
 switcher.setAttribute("aria-label", "Pieces");
 const SWITCH = [
-  { tab: "design", name: "Lace" },
   { tab: "photos", name: "Chair", img: "photos/2-charred-chair.png" },
+  { tab: "design", name: "Lace" },
   { tab: "logo", name: "Logo", img: "logo.png" },
 ];
 for (const it of SWITCH) {
