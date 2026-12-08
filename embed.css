@@ -65,11 +65,9 @@ aside .swatches button { height: 16px; }
 aside input[type=range] { height: 16px; }
 aside .row { margin-top: 4px !important; }
 
-/* motion: a play bar pinned to the foot of the panel, apart from the settings */
-aside { padding-bottom: 0; }
-#embMotion { position: sticky; bottom: 0; z-index: 2; margin: 12px -12px 0; padding: 10px 12px;
-  background: var(--accent-soft); border-top: 1px solid var(--border);
-  border-radius: 0 0 12px 12px; }
+/* motion: a play bar at the top of the panel, under the tabs, apart from the settings */
+#embMotion { position: sticky; top: var(--tabs-h, 45px); z-index: 1; margin: -4px -12px 10px;
+  padding: 10px 12px; background: var(--accent-soft); border-bottom: 1px solid var(--border); }
 #embMotion .emb-play { display: flex; gap: 6px; align-items: center; }
 #embMotion .emb-play label { flex: 1; margin: 0; min-height: 0; }
 #embMotion .emb-play select { width: 100%; background: #fff; }

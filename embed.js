@@ -56,7 +56,7 @@ off(document.querySelector('#tab-logo [data-for="text"]'));
 /* ---------- motion: a play bar at the foot of the panel ---------- */
 // The tool keeps Motion as its own tab, which plays whichever piece was open
 // last. Motion isn't another part of the design, it plays the piece on
-// screen, so here it is a bar pinned under the tabs' settings: Play and which
+// screen, so here it is a bar of its own at the top of the panel: Play and which
 // motion, with the finer timing folded away. The tool already keeps separate
 // motion settings for the lace and the logo, and lists only each one's motions.
 off(document.querySelector('.tabs [data-tab="motion"]'));
@@ -70,7 +70,11 @@ const playRow = $("play").closest(".row");
 bar.querySelector(".emb-play").append($("play"), motionRow);
 off(playRow);
 bar.querySelector(".emb-timing > div").append(...tm.children);
-document.querySelector("aside").append(bar);
+// at the top, under the tabs, and held there under them while the settings scroll
+const tabs = document.querySelector("aside .tabs");
+tabs.after(bar);
+const pinBar = () => bar.style.setProperty("--tabs-h", tabs.offsetHeight + "px");
+new ResizeObserver(pinBar).observe(tabs);
 // in its own bar the "logo:" on the logo's two motions says nothing
 for (const o of $("motion").options) o.textContent = o.textContent.replace(/^logo: /, "");
 
