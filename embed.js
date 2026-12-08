@@ -45,11 +45,13 @@ offRow("lag", "fps");
 off($("morphRow")); off($("seqList"));
 off(document.querySelector('#motion option[value="morph"]'));
 
-// Logo: the look, the word, and the few sliders that change it most
+// Logo: the look and the few sliders that change it most
 offSection("tab-logo", "Source");
 offRow("lg-wide", "lg-track", "lg-n", "lg-scale", "lg-dy", "lg-core",
        "lg-ink", "lg-grain", "lg-outw", "lg-solid", "lg-graddir");
 ["lg-seedDown", "lg-seed", "lg-seedUp"].forEach((id) => off($(id)));
+// the word is always "Archadia" in Garara Italic, the tool's defaults
+off(document.querySelector('#tab-logo [data-for="text"]'));
 
 /* ---------- the lace fills the frame ---------- */
 // The tool draws the lace at a set size; here that size is the frame's.
