@@ -17,5 +17,7 @@ perl -pe "s#</head>#  <link rel=\"stylesheet\" href=\"embed.css?v=$V\" />\\n</he
 
 # the embed's own starting values, where they differ from the full tool's
 perl -pi -e 's/(\bscatter: )0,/${1}0.15,/; s/(id="scatter" [^>]*value=")0"/${1}0.15"/' index.html
+# the lace's motion: more steps, and more of it moving
+perl -pi -e 's/(motion: "branch", lag: 0, fps: 8, amount: )0\.4(, flare: 0\.6, steps: )15,/${1}0.75${2}39,/; s/(id="steps" [^>]*value=")15"/${1}39"/; s/(id="amount" [^>]*value=")0\.4"/${1}0.75"/' index.html
 
 echo "Synced from $LEROY ($(git -C "$LEROY" rev-parse --short HEAD))"

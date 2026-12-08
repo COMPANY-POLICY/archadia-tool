@@ -186,7 +186,7 @@
       #stageWrap { width: 100%; align-self: auto; min-height: 60vh; }
     }
   </style>
-  <link rel="stylesheet" href="embed.css?v=202612081328" />
+  <link rel="stylesheet" href="embed.css?v=202612081330" />
 </head>
 <body>
 <header class="topnav">
@@ -339,11 +339,11 @@
     <label id="lagRow"><span>Offset <b id="v-lag"></b></span>
       <input id="lag" type="range" min="0" max="6" step="0.25" value="0" /></label>
     <label><span>Steps <b id="v-steps"></b></span>
-      <input id="steps" type="range" min="4" max="40" step="1" value="15" /></label>
+      <input id="steps" type="range" min="4" max="40" step="1" value="39" /></label>
     <label><span>Frames per second <b id="v-fps"></b></span>
       <input id="fps" type="range" min="2" max="24" step="1" value="8" /></label>
     <label><span id="amountLabel">Amount <b id="v-amount"></b></span>
-      <input id="amount" type="range" min="0.05" max="1" step="0.05" value="0.4" /></label>
+      <input id="amount" type="range" min="0.05" max="1" step="0.05" value="0.75" /></label>
     <div id="morphRow">
       <button id="morphImg">Add images…</button>
       <div class="morph-actions" id="morphActions" hidden>
@@ -556,7 +556,7 @@ const S = {
   border: true, corners: true, riso: false,
   inset: 0.02, bands: 2, // the frame's own proportions, fixed
   image: null, source: "motif", invert: false, zoom: 1, read: "edges",
-  motion: "branch", lag: 0, fps: 8, amount: 0.4, flare: 0.6, steps: 15, transition: "contract", seq: [],
+  motion: "branch", lag: 0, fps: 8, amount: 0.75, flare: 0.6, steps: 39, transition: "contract", seq: [],
 };
 
 let grid = null;
@@ -1963,6 +1963,6 @@ window.__build = build;
 window.__draw = draw;
 window.__frameAt = frameAt; // dev hook: render a given motion frame directly
 </script>
-<script type="module" src="embed.js?v=202612081328"></script>
+<script type="module" src="embed.js?v=202612081330"></script>
 </body>
 </html>
