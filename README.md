@@ -17,7 +17,7 @@ It's a copy of the tool in `copo-leroy-internal`, hosted with GitHub Pages.
 
 It opens on the Design tab (the lace), which fills the frame at any size. The panel has only the main controls; the full set is in copo-leroy-internal. Link options:
 
-- `?tab=logo` opens on the Logo tab (or `design`). Each tab has its own Motion section at the bottom.
+- `?tab=logo` opens on the Logo tab (or `design`, `photos`). Three pictures under the work switch between the tabs too.
 - `?panel=closed` starts with the controls folded away
 
 Below 720px wide the controls are hidden and only the work shows.
@@ -31,6 +31,6 @@ the next sync overwrites them.
 
 ## Photos
 
-Choosing **Photos** in the Design tab's motion menu morphs the lace through the
-pictures in `photos/`, in file-name order. To change them, swap the files and
+The **Photos** tab morphs the lace through the pictures in `photos/`, in
+file-name order. To change them, swap the files and
 update the `PHOTOS` list in `embed.js`.

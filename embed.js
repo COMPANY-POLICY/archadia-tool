@@ -4,11 +4,27 @@
 //  - the frame takes the work's background colour
 //  - a button that hides the panel, and a pill that brings it back
 // Link options for the page embedding it:
-//   ?tab=logo     open on the Logo tab (or design / motion)
+//   ?tab=logo     open on the Logo tab (or design / photos)
 //   ?panel=closed start with the panel hidden
 const q = new URLSearchParams(location.search);
 const body = document.body;
 const $ = (id) => document.getElementById(id);
+
+/* ---------- a Photos tab, made here before anything else wires up the tabs ---------- */
+// The tool has no such tab: Photos is the lace with its Photos motion (see
+// further down). The empty panel is only there because the tool, switching
+// tabs, hides each tab's panel by its name.
+const photosTab = document.createElement("button");
+photosTab.setAttribute("role", "tab");
+photosTab.dataset.tab = "photos";
+photosTab.setAttribute("aria-selected", "false");
+photosTab.textContent = "Photos";
+document.querySelector('.tabs [data-tab="logo"]').before(photosTab); // same order as the switcher
+const photosPanel = document.createElement("div");
+photosPanel.id = "tab-photos";
+photosPanel.className = "tabpanel";
+photosPanel.hidden = true;
+$("tab-logo").after(photosPanel);
 
 /* ---------- fewer controls ---------- */
 const off = (el) => el && el.classList.add("emb-off");
@@ -122,13 +138,14 @@ for (const o of $("motion").options) if (MOTIONS[o.value]) o.textContent = MOTIO
 for (const o of $("transition").options) if (MOVES[o.value]) o.textContent = MOVES[o.value];
 
 /* ---------- Photos: the lace morphing through the studio's photos ---------- */
-// The tool's "one picture into the next" motion, here on three photos kept in
+// The tool's "one picture into the next" motion, on three photos kept in
 // photos/ rather than ones a visitor uploads. They are handed to the tool's own
-// image picker the first time Photos is chosen, as if they had been picked.
+// image picker the first time the tab is opened, as if they had been picked.
+// The tab is the Design tab's lace with that motion: the colours and grid stay,
+// the motif's controls and the motion menu go, as they don't apply to photos.
 const PHOTOS = ["photos/1-charred-mirror.png", "photos/2-charred-chair.png", "photos/3-carved-mirror.webp"];
 let photosIn = false;
-$("motion").addEventListener("change", async () => {
-  if ($("motion").value !== "morph" || photosIn) return;
+const loadPhotos = async () => {
   photosIn = true;
   const dt = new DataTransfer();
   for (const src of PHOTOS) {
@@ -136,8 +153,87 @@ $("motion").addEventListener("change", async () => {
     dt.items.add(new File([blob], src.split("/").pop(), { type: blob.type }));
   }
   $("fileB").files = dt.files;
-  $("fileB").dispatchEvent(new Event("change"));
+  $("fileB").dispatchEvent(new Event("change")); // the tool switches to morph and plays
+};
+// what belongs to the motif in the Design tab, from its heading on
+{
+  const motif = [...document.querySelectorAll("#tab-design > h2")].find((h) => h.textContent.trim() === "Motif");
+  for (let el = motif; el; el = el.nextElementSibling) el.classList.add("emb-motif");
+}
+const morphOpt = document.querySelector('#motion option[value="morph"]');
+off(morphOpt); // chosen by the tab, not the menu
+let laceMotion = "branch"; // the Design tab's motion, kept while Photos has the lace
+const setMotion = (v) => {
+  $("motion").value = v;
+  $("motion").dispatchEvent(new Event("change", { bubbles: true }));
+};
+photosTab.addEventListener("click", () => {
+  if (body.classList.contains("emb-photos")) return;
+  document.querySelector('.tabs [data-tab="design"]').click(); // the tool puts up the lace
+  body.classList.add("emb-photos");
+  if ($("motion").value !== "morph") laceMotion = $("motion").value;
+  if (!photosIn) loadPhotos();
+  else setMotion("morph");
+  // The tool wires its tabs after this file has run, so it takes this tab for
+  // one of its own and, after this, shows its (empty) panel in place of the
+  // Design one. A moment later, the Design panel goes back up under this tab.
+  setTimeout(() => {
+    $("tab-design").hidden = false;
+    photosPanel.hidden = true;
+    for (const t of document.querySelectorAll(".tabs [role=tab]")) t.setAttribute("aria-selected", t === photosTab);
+    markSwitch();
+  });
 });
+for (const t of document.querySelectorAll('.tabs [data-tab="design"], .tabs [data-tab="logo"]')) {
+  t.addEventListener("click", () => {
+    if (!body.classList.contains("emb-photos")) return;
+    body.classList.remove("emb-photos");
+    photosTab.setAttribute("aria-selected", "false");
+    if (t.dataset.tab === "design" && $("motion").value === "morph") setMotion(laceMotion);
+  });
+}
+// the logo, coming back to the lace, brings back what the lace was doing: if
+// that was Photos, the Design tab goes back to its own motion
+// (a moment later: the tool puts the lace's settings back after this click)
+document.querySelector('.tabs [data-tab="design"]').addEventListener("click", () => {
+  setTimeout(() => {
+    if (!body.classList.contains("emb-photos") && $("motion").value === "morph") setMotion(laceMotion);
+  });
+});
+
+/* ---------- a switcher of three pictures under the work ---------- */
+// The lace, the chair and the logo, each opening its tab. The lace's picture
+// is cut from the lace itself once it has been drawn.
+const switcher = document.createElement("nav");
+switcher.id = "embSwitch";
+switcher.setAttribute("aria-label", "Pieces");
+const SWITCH = [
+  { tab: "design", name: "Lace" },
+  { tab: "photos", name: "Chair", img: "photos/2-charred-chair.png" },
+  { tab: "logo", name: "Logo", img: "logo.png" },
+];
+for (const it of SWITCH) {
+  const b = document.createElement("button");
+  b.dataset.tab = it.tab;
+  b.title = it.name;
+  b.setAttribute("aria-label", it.name);
+  if (it.img) b.style.backgroundImage = `url("${it.img}")`;
+  b.addEventListener("click", () => document.querySelector(`.tabs [data-tab="${it.tab}"]`).click());
+  switcher.append(b);
+}
+$("stageWrap").append(switcher);
+const markSwitch = () => {
+  const on = document.querySelector('.tabs [role=tab][aria-selected="true"]')?.dataset.tab;
+  for (const b of switcher.children) b.setAttribute("aria-current", b.dataset.tab === on);
+};
+for (const t of document.querySelectorAll(".tabs [role=tab]")) t.addEventListener("click", () => setTimeout(markSwitch));
+const laceIcon = () => {
+  const c = $("stage"), s = Math.min(c.width, c.height) * 0.42;
+  const t = document.createElement("canvas");
+  t.width = t.height = 96;
+  t.getContext("2d").drawImage(c, (c.width - s) / 2, (c.height - s) / 2, s, s, 0, 0, 96, 96);
+  switcher.children[0].style.backgroundImage = `url(${t.toDataURL()})`;
+};
 
 /* ---------- names in title case ---------- */
 // Each control's name capitalised word by word: Spray Distance, Particle Size.
@@ -287,6 +383,8 @@ const start = () => {
   fitLace();
   syncFrame();
   autoplay();
+  markSwitch();
+  setTimeout(laceIcon, 600); // the lace drawn at the frame's size by then
   const tab = q.get("tab");
   const b = tab && document.querySelector(`.tabs [data-tab="${tab}"]`);
   if (b) b.click();

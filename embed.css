@@ -18,6 +18,9 @@ html, body { overflow: hidden; height: 100%; background: var(--frame, #fbf4dd); 
 body.panel-closed #stageWrap { right: 0; }
 #stage, #lg-c { box-shadow: none; }
 
+/* the Photos tab: the Design tab's lace without the motif or the motion menu */
+body.emb-photos .emb-motif, body.emb-photos #embMotion .emb-play label { display: none !important; }
+
 /* what the embed leaves out (embed.js marks the rest) */
 .topnav, #embMotion .record, .swatches button.clear, .emb-off { display: none !important; }
 
@@ -93,6 +96,19 @@ aside .row { margin-top: 4px !important; }
 #embMotion .emb-timing[open] summary::before { content: "▾"; }
 #embMotion .emb-timing > div { padding-top: 8px; }
 #embMotion .emb-timing select { width: 100%; background: #fff; }
+
+/* the switcher: three pictures centred under the work */
+#embSwitch { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3;
+  display: flex; gap: 6px; padding: 6px; background: #fff; border: 1px solid var(--border);
+  border-radius: 14px; box-shadow: 0 6px 20px rgba(24, 24, 24, .14); }
+#embSwitch button { width: 44px; height: 44px; padding: 0; border-radius: 9px;
+  border: 1px solid var(--border); background: #fbf4dd center / cover no-repeat;
+  cursor: pointer; opacity: .7; transition: opacity .15s ease, box-shadow .15s ease; }
+#embSwitch button[data-tab="photos"] { background-color: #a5a5a5; }
+#embSwitch button[data-tab="logo"] { background-size: 220%; background-position: 4% 50%; }
+#embSwitch button:hover { opacity: 1; }
+#embSwitch button[aria-current="true"] { opacity: 1; border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink); }
 
 /* when hidden, a small pill brings the panel back */
 #panelOpen { position: absolute; top: var(--gutter); right: var(--gutter); z-index: 6;
