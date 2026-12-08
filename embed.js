@@ -92,7 +92,12 @@ bar.innerHTML = '<div class="emb-play"></div>' +
   '<div class="emb-timing"><div></div></div>';
 const motionRow = $("motion").closest("label");
 const playRow = $("play").closest(".row");
-bar.querySelector(".emb-play").append($("play"), motionRow);
+bar.querySelector(".emb-play").append(motionRow);
+{ // the motion menu gets a name, like the Move menu under it
+  const name = document.createElement("span");
+  name.textContent = "Motion";
+  motionRow.prepend(name);
+}
 off(playRow);
 bar.querySelector(".emb-timing > div").append(...tm.children);
 // at the top of the panel (the tabs are hidden), held there while the settings scroll
@@ -243,6 +248,10 @@ for (const it of SWITCH) {
   b.addEventListener("click", () => document.querySelector(`.tabs [data-tab="${it.tab}"]`).click());
   switcher.append(b);
 }
+// Play / Stop sits first in the switcher, out under the work with the pieces
+const sep = document.createElement("span");
+sep.className = "emb-sep";
+switcher.prepend($("play"), sep);
 $("stageWrap").append(switcher);
 const markSwitch = () => {
   const on = document.querySelector('.tabs [role=tab][aria-selected="true"]')?.dataset.tab;
