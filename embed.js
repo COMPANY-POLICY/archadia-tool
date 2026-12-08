@@ -44,7 +44,6 @@ offSection("tab-design", "Riso");
 // Motion: what moves, how, and Play
 offRow("lag", "fps");
 off($("morphRow")); off($("seqList"));
-off(document.querySelector('#motion option[value="morph"]'));
 off(document.querySelector('#motion option[value="gather"]'));
 
 // Logo: its colours and the few sliders that change it most
@@ -116,11 +115,29 @@ $("symmetry").append($("symmetry").querySelector('option[value="none"]')); // No
 
 /* ---------- shorter motion names ---------- */
 const MOTIONS = { branch: "Grow", gather: "Gather", weight: "Fade In", breathe: "Twinkle",
-  morph: "Morph", breakup: "Break Up", converge: "Fly In" };
+  morph: "Photos", breakup: "Break Up", converge: "Fly In" };
 const MOVES = { contract: "Nearest First", corner: "Across", fall: "Drop", edges: "From Sides",
   settle: "Settle", swap: "Swap" };
 for (const o of $("motion").options) if (MOTIONS[o.value]) o.textContent = MOTIONS[o.value];
 for (const o of $("transition").options) if (MOVES[o.value]) o.textContent = MOVES[o.value];
+
+/* ---------- Photos: the lace morphing through the studio's photos ---------- */
+// The tool's "one picture into the next" motion, here on three photos kept in
+// photos/ rather than ones a visitor uploads. They are handed to the tool's own
+// image picker the first time Photos is chosen, as if they had been picked.
+const PHOTOS = ["photos/1-charred-mirror.png", "photos/2-charred-chair.png", "photos/3-carved-mirror.webp"];
+let photosIn = false;
+$("motion").addEventListener("change", async () => {
+  if ($("motion").value !== "morph" || photosIn) return;
+  photosIn = true;
+  const dt = new DataTransfer();
+  for (const src of PHOTOS) {
+    const blob = await (await fetch(src)).blob();
+    dt.items.add(new File([blob], src.split("/").pop(), { type: blob.type }));
+  }
+  $("fileB").files = dt.files;
+  $("fileB").dispatchEvent(new Event("change"));
+});
 
 /* ---------- names in title case ---------- */
 // Each control's name capitalised word by word: Spray Distance, Particle Size.

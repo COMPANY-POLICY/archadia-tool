@@ -28,3 +28,9 @@ When the tool changes in `copo-leroy-internal`, run `./sync.sh` here, then
 commit and push. It copies the latest files across and adds `embed.css` and
 `embed.js` to the page. Don't edit `index.html`, `lace.js` or `logo.js` here:
 the next sync overwrites them.
+
+## Photos
+
+Choosing **Photos** in the Design tab's motion menu morphs the lace through the
+pictures in `photos/`, in file-name order. To change them, swap the files and
+update the `PHOTOS` list in `embed.js`.
