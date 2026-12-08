@@ -2,8 +2,7 @@
    panel floats top right with only the controls worth playing with. Loaded
    after the tool's own styles, so it only has to say what is different. */
 
-:root { --panel-w: 264px; --gutter: 14px;
-  --mono: ui-monospace, "SF Mono", Menlo, monospace; }
+:root { --panel-w: 264px; --gutter: 14px; }
 
 /* the frame takes the work's background; embed.js keeps --frame in step */
 html, body { overflow: hidden; height: 100%; background: var(--frame, #fbf4dd);
@@ -52,7 +51,7 @@ aside label { display: grid; grid-template-columns: 96px 1fr auto; align-items: 
   column-gap: 8px; margin: 0 0 5px; min-height: 24px; }
 aside label > span { display: contents; color: var(--ink-muted); }
 aside label > span b { grid-column: 3; grid-row: 1; min-width: 30px; text-align: right;
-  font: 10px var(--mono); color: var(--ink); }
+  font: 11px var(--font); font-variant-numeric: tabular-nums; color: var(--ink); }
 aside label > :not(span) { grid-column: 2; grid-row: 1; min-width: 0; }
 aside label:not(:has(> span)) { display: block; }
 aside label:has(.swatches) > span b { display: none; }
