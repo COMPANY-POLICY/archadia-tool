@@ -15,4 +15,7 @@ V=$(date +%Y%m%d%H%M)
 perl -pe "s#</head>#  <link rel=\"stylesheet\" href=\"embed.css?v=$V\" />\\n</head>#; s#</body>#<script type=\"module\" src=\"embed.js?v=$V\"></script>\\n</body>#" \
     "$LEROY/pixel-lace.html" > index.html
 
+# the embed's own starting values, where they differ from the full tool's
+perl -pi -e 's/(\bscatter: )0,/${1}0.15,/; s/(id="scatter" [^>]*value=")0"/${1}0.15"/' index.html
+
 echo "Synced from $LEROY ($(git -C "$LEROY" rev-parse --short HEAD))"
