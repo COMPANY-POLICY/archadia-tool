@@ -95,11 +95,8 @@ const playRow = $("play").closest(".row");
 bar.querySelector(".emb-play").append($("play"), motionRow);
 off(playRow);
 bar.querySelector(".emb-timing > div").append(...tm.children);
-// at the top, under the tabs, and held there under them while the settings scroll
-const tabs = document.querySelector("aside .tabs");
-tabs.after(bar);
-const pinBar = () => bar.style.setProperty("--tabs-h", tabs.offsetHeight + "px");
-new ResizeObserver(pinBar).observe(tabs);
+// at the top of the panel (the tabs are hidden), held there while the settings scroll
+document.querySelector("aside .tabs").after(bar);
 // It plays by itself: on opening, and again on each tab, since the tool stops
 // the motion when it swaps the piece. Stop still stops it until the next tab.
 // The piece may not be drawn yet (the logo loads the first time it is asked
@@ -256,6 +253,13 @@ const laceIcon = () => {
   switcher.children[0].style.backgroundImage = `url(${t.toDataURL()})`;
 };
 
+// The move menu under Timing gets a name, so it reads as a row like the rest.
+{
+  const name = document.createElement("span");
+  name.textContent = "Move";
+  $("transition").closest("label").prepend(name);
+}
+
 /* ---------- names in title case ---------- */
 // Each control's name capitalised word by word: Spray Distance, Particle Size.
 const titleCase = (str) => str.replace(/(^|\s)([a-z])/g, (m, sp, ch) => sp + ch.toUpperCase());
@@ -383,7 +387,9 @@ hide.type = "button";
 hide.textContent = "×";
 hide.title = "Hide controls";
 hide.setAttribute("aria-label", "Hide controls");
-document.querySelector(".tabs").append(hide);
+// in the play bar at the top: the tabs themselves are hidden, the switcher
+// under the work does their job
+document.querySelector("#embMotion .emb-play").append(hide);
 
 const show = document.createElement("button");
 show.id = "panelOpen";

@@ -35,18 +35,13 @@ aside { position: absolute; top: var(--gutter); right: var(--gutter); bottom: au
 body.panel-closed aside { transform: translateX(calc(100% + 24px)); opacity: 0;
   pointer-events: none; }
 
-/* tabs as a small segmented control, with hide at the end of the row */
-.tabs { top: 0; margin: 0 -12px 4px; padding: 10px 10px 10px 12px; gap: 2px;
-  align-items: center; background: #fff; border-bottom: 1px solid var(--border);
-  border-radius: 12px 12px 0 0; }
-.tabs button[role="tab"] { margin: 0; padding: 5px 0; border: none; border-radius: 6px;
-  font-size: 11px; font-weight: 600; color: var(--ink-muted); }
-.tabs button[role="tab"][aria-selected="true"] { background: var(--accent-soft); color: var(--ink);
-  border: none; }
-.tabs #panelToggle { flex: none; width: 24px; height: 24px; margin-left: 4px; padding: 0;
+/* no tabs: the switcher under the work changes piece (the tab buttons stay, hidden,
+   as the tool and embed.js still switch through them) */
+aside .tabs { display: none; }
+#panelToggle { flex: none; width: 24px; height: 24px; padding: 0;
   border: none; border-radius: 6px; background: none; color: var(--ink-muted);
   font-size: 15px; font-weight: 400; line-height: 1; }
-.tabs #panelToggle:hover { background: var(--accent-soft); color: var(--ink); }
+#panelToggle:hover { background: #fff; color: var(--ink); }
 
 /* no section names or rules: a little extra space is all that separates groups */
 aside h2 { height: 0; margin: 12px 0 0; padding: 0; overflow: hidden; font-size: 0;
@@ -61,6 +56,8 @@ aside label > span b { grid-column: 3; grid-row: 1; min-width: 30px; text-align:
   font: 11px var(--font); font-variant-numeric: tabular-nums; color: var(--ink); }
 aside label > :not(span) { grid-column: 2; grid-row: 1; min-width: 0; }
 aside label:not(:has(> span)) { display: block; }
+/* a menu takes the slider and value columns both, so its right edge lines up */
+aside label > select { grid-column: 2 / 4; }
 aside label:has(.swatches) > span b { display: none; }
 
 aside select, aside input[type=number], aside input[type=text] { height: 24px; padding: 2px 6px;
@@ -83,8 +80,9 @@ aside .emb-caret:hover { background: var(--accent-soft); opacity: 1; }
 aside .row { margin-top: 4px !important; }
 
 /* motion: a play bar at the top of the panel, under the tabs, apart from the settings */
-#embMotion { position: sticky; top: var(--tabs-h, 45px); z-index: 1; margin: -4px -12px 10px;
-  padding: 10px 12px; background: var(--accent-soft); border-bottom: 1px solid var(--border); }
+#embMotion { position: sticky; top: 0; z-index: 1; margin: 0 -12px 10px;
+  padding: 10px 12px; background: var(--accent-soft); border-bottom: 1px solid var(--border);
+  border-radius: 12px 12px 0 0; }
 #embMotion .emb-play { display: flex; gap: 6px; align-items: center; }
 #embMotion .emb-play label { flex: 1; margin: 0; min-height: 0; }
 #embMotion .emb-play select { width: 100%; background: #fff; }
@@ -95,7 +93,7 @@ aside .row { margin-top: 4px !important; }
 #embMotion .emb-timing summary::before { content: "▸"; display: inline-block; width: 12px; }
 #embMotion .emb-timing[open] summary::before { content: "▾"; }
 #embMotion .emb-timing > div { padding-top: 8px; }
-#embMotion .emb-timing select { width: 100%; background: #fff; }
+#embMotion .emb-timing select { background: #fff; }
 
 /* the switcher: three pictures centred under the work */
 #embSwitch { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 3;
