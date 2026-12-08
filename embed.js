@@ -46,8 +46,11 @@ offRow("lag", "fps");
 off($("morphRow")); off($("seqList"));
 off(document.querySelector('#motion option[value="morph"]'));
 
-// Logo: the look and the few sliders that change it most
+// Logo: its colours and the few sliders that change it most
 offSection("tab-logo", "Source");
+// only the one look (Variant 1), so neither its menu nor the Look heading
+offRow("lg-preset");
+off([...document.querySelectorAll("#tab-logo > h2")].find((h) => h.textContent.trim() === "Look"));
 offRow("lg-wide", "lg-track", "lg-n", "lg-scale", "lg-dy", "lg-core",
        "lg-ink", "lg-grain", "lg-outw", "lg-solid", "lg-graddir");
 ["lg-seedDown", "lg-seed", "lg-seedUp"].forEach((id) => off($(id)));
