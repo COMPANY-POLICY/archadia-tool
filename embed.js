@@ -53,23 +53,31 @@ offRow("lg-wide", "lg-track", "lg-n", "lg-scale", "lg-dy", "lg-core",
 // the word is always "Archadia" in Garara Italic, the tool's defaults
 off(document.querySelector('#tab-logo [data-for="text"]'));
 
-/* ---------- motion sits with the piece it moves ---------- */
+/* ---------- motion: a play bar at the foot of the panel ---------- */
 // The tool keeps Motion as its own tab, which plays whichever piece was open
-// last. Here its controls sit at the foot of Design and of Logo instead; the
-// tool already keeps separate motion settings for each and lists only the
-// motions that piece can do.
+// last. Motion isn't another part of the design, it plays the piece on
+// screen, so here it is a bar pinned under the tabs' settings: Play and which
+// motion, with the finer timing folded away. The tool already keeps separate
+// motion settings for the lace and the logo, and lists only each one's motions.
 off(document.querySelector('.tabs [data-tab="motion"]'));
-const motionBox = document.createElement("div");
-motionBox.id = "embMotion";
-motionBox.innerHTML = "<h2>Motion</h2>";
-motionBox.append(...$("tab-motion").children);
-$("tab-design").append(motionBox);
-// inside the Logo tab, the "logo:" on its two motions says nothing
+const tm = $("tab-motion");
+const bar = document.createElement("div");
+bar.id = "embMotion";
+bar.innerHTML = '<div class="emb-play"></div>' +
+  '<details class="emb-timing"><summary>Timing</summary><div></div></details>';
+const motionRow = $("motion").closest("label");
+const playRow = $("play").closest(".row");
+bar.querySelector(".emb-play").append($("play"), motionRow);
+off(playRow);
+bar.querySelector(".emb-timing > div").append(...tm.children);
+document.querySelector("aside").append(bar);
+// in its own bar the "logo:" on the logo's two motions says nothing
 for (const o of $("motion").options) o.textContent = o.textContent.replace(/^logo: /, "");
-for (const t of document.querySelectorAll(".tabs [role=tab]")) {
-  t.addEventListener("click", () => {
-    if (t.dataset.tab !== "motion") $(`tab-${t.dataset.tab}`).append(motionBox);
-  });
+
+// The first section heading showing in each tab has no rule above it.
+for (const p of document.querySelectorAll("aside .tabpanel")) {
+  const h = [...p.querySelectorAll("h2")].find((h) => !h.closest(".emb-off"));
+  h?.classList.add("emb-first");
 }
 
 /* ---------- the lace fills the frame ---------- */
