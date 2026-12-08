@@ -99,8 +99,6 @@ const autoplay = () => {
 };
 for (const t of document.querySelectorAll(".tabs [role=tab]")) t.addEventListener("click", autoplay);
 $("play").addEventListener("click", (e) => { if (e.isTrusted) clearInterval(autoTry); });
-// in its own bar the "logo:" on the logo's two motions says nothing
-for (const o of $("motion").options) o.textContent = o.textContent.replace(/^logo: /, "");
 
 // A section heading that opens its tab has no rule above it.
 for (const p of document.querySelectorAll("aside .tabpanel")) {
@@ -108,6 +106,20 @@ for (const p of document.querySelectorAll("aside .tabpanel")) {
   const h = first?.tagName === "H2" ? first : first?.querySelector(":scope > h2:first-child");
   h?.classList.add("emb-first");
 }
+
+/* ---------- shorter symmetry names ---------- */
+const SYMMETRY = { mirror4: "Mirror", mirrorX: "Half Mirror", rot4: "Rotate",
+  kaleido8: "Kaleidoscope", tile: "Repeat", none: "None" };
+for (const o of $("symmetry").options) if (SYMMETRY[o.value]) o.textContent = SYMMETRY[o.value];
+$("symmetry").append($("symmetry").querySelector('option[value="none"]')); // None last
+
+/* ---------- shorter motion names ---------- */
+const MOTIONS = { branch: "Grow", gather: "Gather", weight: "Fade In", breathe: "Twinkle",
+  morph: "Morph", breakup: "Break Up", converge: "Fly In" };
+const MOVES = { contract: "Nearest First", corner: "Across", fall: "Drop", edges: "From Sides",
+  settle: "Settle", swap: "Swap" };
+for (const o of $("motion").options) if (MOTIONS[o.value]) o.textContent = MOTIONS[o.value];
+for (const o of $("transition").options) if (MOVES[o.value]) o.textContent = MOVES[o.value];
 
 /* ---------- names in title case ---------- */
 // Each control's name capitalised word by word: Spray Distance, Particle Size.
