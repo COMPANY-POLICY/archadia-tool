@@ -17,7 +17,7 @@ body.panel-closed #stageWrap { right: 0; }
 #stage, #lg-c { box-shadow: none; }
 
 /* what the embed leaves out (embed.js marks the rest) */
-.topnav, #tab-motion .record, .swatches button.clear, .emb-off { display: none !important; }
+.topnav, #embMotion .record, .swatches button.clear, .emb-off { display: none !important; }
 
 /* ---------------- the panel ---------------- */
 aside { position: absolute; top: var(--gutter); right: var(--gutter); bottom: auto;

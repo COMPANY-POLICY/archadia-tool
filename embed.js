@@ -53,6 +53,25 @@ offRow("lg-wide", "lg-track", "lg-n", "lg-scale", "lg-dy", "lg-core",
 // the word is always "Archadia" in Garara Italic, the tool's defaults
 off(document.querySelector('#tab-logo [data-for="text"]'));
 
+/* ---------- motion sits with the piece it moves ---------- */
+// The tool keeps Motion as its own tab, which plays whichever piece was open
+// last. Here its controls sit at the foot of Design and of Logo instead; the
+// tool already keeps separate motion settings for each and lists only the
+// motions that piece can do.
+off(document.querySelector('.tabs [data-tab="motion"]'));
+const motionBox = document.createElement("div");
+motionBox.id = "embMotion";
+motionBox.innerHTML = "<h2>Motion</h2>";
+motionBox.append(...$("tab-motion").children);
+$("tab-design").append(motionBox);
+// inside the Logo tab, the "logo:" on its two motions says nothing
+for (const o of $("motion").options) o.textContent = o.textContent.replace(/^logo: /, "");
+for (const t of document.querySelectorAll(".tabs [role=tab]")) {
+  t.addEventListener("click", () => {
+    if (t.dataset.tab !== "motion") $(`tab-${t.dataset.tab}`).append(motionBox);
+  });
+}
+
 /* ---------- the lace fills the frame ---------- */
 // The tool draws the lace at a set size; here that size is the frame's.
 const wrap = $("stageWrap");
