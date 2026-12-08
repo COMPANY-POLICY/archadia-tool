@@ -76,6 +76,21 @@ const tabs = document.querySelector("aside .tabs");
 tabs.after(bar);
 const pinBar = () => bar.style.setProperty("--tabs-h", tabs.offsetHeight + "px");
 new ResizeObserver(pinBar).observe(tabs);
+// It plays by itself: on opening, and again on each tab, since the tool stops
+// the motion when it swaps the piece. Stop still stops it until the next tab.
+// The piece may not be drawn yet (the logo loads the first time it is asked
+// for), and Play does nothing until it is, so this keeps trying for a moment.
+let autoTry;
+const autoplay = () => {
+  clearInterval(autoTry);
+  let tries = 0;
+  autoTry = setInterval(() => {
+    if ($("play").dataset.on === "true" || ++tries > 40) return clearInterval(autoTry);
+    $("play").click();
+  }, 150);
+};
+for (const t of document.querySelectorAll(".tabs [role=tab]")) t.addEventListener("click", autoplay);
+$("play").addEventListener("click", (e) => { if (e.isTrusted) clearInterval(autoTry); });
 // in its own bar the "logo:" on the logo's two motions says nothing
 for (const o of $("motion").options) o.textContent = o.textContent.replace(/^logo: /, "");
 
@@ -175,6 +190,7 @@ setOpen(q.get("panel") !== "closed");
 const start = () => {
   fitLace();
   syncFrame();
+  autoplay();
   const tab = q.get("tab");
   const b = tab && document.querySelector(`.tabs [data-tab="${tab}"]`);
   if (b) b.click();
