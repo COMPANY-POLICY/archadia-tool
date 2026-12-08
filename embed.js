@@ -263,7 +263,7 @@ const laceIcon = () => {
   const t = document.createElement("canvas");
   t.width = t.height = 96;
   t.getContext("2d").drawImage(c, (c.width - s) / 2, (c.height - s) / 2, s, s, 0, 0, 96, 96);
-  switcher.children[0].style.backgroundImage = `url(${t.toDataURL()})`;
+  switcher.querySelector("[data-tab=design]").style.backgroundImage = `url(${t.toDataURL()})`;
 };
 
 // The move menu gets a name, so it reads as a row like the rest.
