@@ -141,17 +141,21 @@ for (const o of $("transition").options) if (MOVES[o.value]) o.textContent = MOV
 // The tab is the Design tab's lace with that motion: the colours and grid stay,
 // the motif's controls and the motion menu go, as they don't apply to photos.
 const PHOTOS = ["photos/1-charred-mirror.png", "photos/2-charred-chair.png", "photos/3-carved-mirror.webp"];
-let photosIn = false;
+// While the photos are loaded the tool draws the first of them in place of the
+// lace's own pattern, so they go in on opening this tab and come out on leaving.
+let photoFiles = null; // fetched once, kept for the next time
 const loadPhotos = async () => {
-  photosIn = true;
-  const dt = new DataTransfer();
-  for (const src of PHOTOS) {
+  photoFiles ??= await Promise.all(PHOTOS.map(async (src) => {
     const blob = await (await fetch(src)).blob();
-    dt.items.add(new File([blob], src.split("/").pop(), { type: blob.type }));
-  }
+    return new File([blob], src.split("/").pop(), { type: blob.type });
+  }));
+  if (!body.classList.contains("emb-photos")) return; // left again while fetching
+  const dt = new DataTransfer();
+  for (const f of photoFiles) dt.items.add(f);
   $("fileB").files = dt.files;
   $("fileB").dispatchEvent(new Event("change")); // the tool switches to morph and plays
 };
+const unloadPhotos = () => $("clearMorphImg").click(); // back to the lace's pattern
 // what belongs to the motif in the Design tab, from its heading on
 {
   const motif = [...document.querySelectorAll("#tab-design > h2")].find((h) => h.textContent.trim() === "Motif");
@@ -187,8 +191,7 @@ photosTab.addEventListener("click", () => {
   if ($("motion").value !== "morph") laceMotion = $("motion").value;
   laceMove = $("transition").value;
   setMove(photosMove);
-  if (!photosIn) loadPhotos();
-  else setMotion("morph");
+  loadPhotos();
   // The tool wires its tabs after this file has run, so it takes this tab for
   // one of its own and, after this, shows its (empty) panel in place of the
   // Design one. A moment later, the Design panel goes back up under this tab.
@@ -204,6 +207,7 @@ for (const t of document.querySelectorAll('.tabs [data-tab="design"], .tabs [dat
     if (!body.classList.contains("emb-photos")) return;
     body.classList.remove("emb-photos");
     photosTab.setAttribute("aria-selected", "false");
+    unloadPhotos();
     setBorder(true);
     photosMove = $("transition").value;
     setMove(laceMove);
