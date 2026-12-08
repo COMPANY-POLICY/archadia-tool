@@ -48,10 +48,10 @@ off(document.querySelector('#motion option[value="morph"]'));
 
 // Logo: its colours and the few sliders that change it most
 offSection("tab-logo", "Source");
-// "Particle size (px)" reads as Particle Size here
+// "Particle size (px)" is just Particle Size here
 {
   const t = [...$("lg-vDotpx").parentElement.childNodes].find((n) => n.nodeType === 3 && n.textContent.includes("Particle size"));
-  if (t) t.textContent = "Particle Size ";
+  if (t) t.textContent = "Particle size ";
 }
 // only the one look (Variant 1), so neither its menu nor the Look heading
 offRow("lg-preset");
@@ -108,6 +108,14 @@ for (const p of document.querySelectorAll("aside .tabpanel")) {
   const h = first?.tagName === "H2" ? first : first?.querySelector(":scope > h2:first-child");
   h?.classList.add("emb-first");
 }
+
+/* ---------- names in title case ---------- */
+// Each control's name capitalised word by word: Spray Distance, Particle Size.
+const titleCase = (str) => str.replace(/(^|\s)([a-z])/g, (m, sp, ch) => sp + ch.toUpperCase());
+for (const span of document.querySelectorAll("aside label > span")) {
+  for (const n of span.childNodes) if (n.nodeType === 3) n.textContent = titleCase(n.textContent);
+}
+$("embMotion").querySelector("summary").textContent = "Timing";
 
 /* ---------- a caret either side of each slider, for one step at a time ---------- */
 // Spans, not buttons: a click on a label goes to the first button inside it,

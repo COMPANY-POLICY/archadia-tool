@@ -186,7 +186,7 @@
       #stageWrap { width: 100%; align-self: auto; min-height: 60vh; }
     }
   </style>
-  <link rel="stylesheet" href="embed.css?v=202612081340" />
+  <link rel="stylesheet" href="embed.css?v=202612081341" />
 </head>
 <body>
 <header class="topnav">
@@ -1548,7 +1548,7 @@ $("read").addEventListener("change", (e) => { S.read = e.target.value; build(); 
 // Amount means different things per mode, so the label says which
 function amountLabel() {
   $("amountLabel").innerHTML = S.motion === "morph" || S.motion === "breakup"
-    ? `Hold each <b id="v-amount">${(0.4 + S.amount * 3).toFixed(1)}s</b>`
+    ? `Hold Each <b id="v-amount">${(0.4 + S.amount * 3).toFixed(1)}s</b>`
     : INTRO.includes(S.motion) ? `Stagger <b id="v-amount">${S.amount.toFixed(2)}</b>`
     : `Amount <b id="v-amount">${S.amount.toFixed(2)}</b>`;
 }
@@ -1963,6 +1963,6 @@ window.__build = build;
 window.__draw = draw;
 window.__frameAt = frameAt; // dev hook: render a given motion frame directly
 </script>
-<script type="module" src="embed.js?v=202612081340"></script>
+<script type="module" src="embed.js?v=202612081341"></script>
 </body>
 </html>

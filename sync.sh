@@ -20,6 +20,9 @@ perl -pi -e 's/(\bscatter: )0,/${1}0.15,/; s/(id="scatter" [^>]*value=")0"/${1}0
 # the lace's motion: more steps, and more of it moving
 perl -pi -e 's/(motion: "branch", lag: 0, fps: 8, amount: )0\.4(, flare: 0\.6, steps: )15,/${1}0.75${2}39,/; s/(id="steps" [^>]*value=")15"/${1}39"/; s/(id="amount" [^>]*value=")0\.4"/${1}0.75"/' index.html
 
+# names in title case, here the one the tool writes in as the motion changes
+perl -pi -e 's/`Hold each /`Hold Each /' index.html
+
 # The logo's fade plays once and stays on the logo; in the embed it goes round
 # again: hold on the logo, break up and come back, hold, and so on.
 # Each new round is announced (an "emb:loop" event on window, with the round's
